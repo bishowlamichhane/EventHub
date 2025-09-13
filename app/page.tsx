@@ -14,17 +14,54 @@ import DashboardContent from "@/components/DashboardContent";
 import AccountsContent from "@/components/AccountsContent";
 import TransactionsContent from "@/components/TransactionsContent";
 import ProfileContent from "@/components/ProfileContent";
-
+import axios from "axios";
 
 
 export default function Home() {
 
+
   const sections = ["dashboard","transactions","accounts","profile","settings"]
-  const [activeSection,setActiveSection] = useState(sections[1])
+  const [activeSection,setActiveSection] = useState(sections[0])
   const { data: session, status } = useSession();
   const [showProfile, setShowProfile] = useState(false)
   const router = useRouter();
+  const [transactions,setTransactions] = useState<any[]>([])
   
+  useEffect(()=>{
+    const fetchIncome = async()=>{
+
+      const {data} = await axios.get('/api/get-income');
+
+      if(!data) 
+        console.log("Error receiving data");
+
+      let incomeData = await data.income
+      setTransactions((prev)=>[...prev,...incomeData])
+
+    }
+
+    fetchIncome();
+  },[])
+
+
+useEffect(()=>{
+  const fetchExpense = async()=>{
+
+    const {data} = await axios.get('/api/get-expense');
+
+    if(!data) 
+      console.log("Error receiving data");
+
+    let expenseData = await data.expense
+    setTransactions((prev)=>[...prev,...expenseData])
+
+  }
+
+  fetchExpense();
+},[])
+  
+
+
   const logout = () => {
     sessionStorage.clear();
     signOut();
@@ -77,7 +114,7 @@ export default function Home() {
         </div>
       </header>
        {
-         activeSection === "dashboard" ? <DashboardContent /> :(activeSection ==="transactions"?<TransactionsContent/>:(activeSection==="accounts"?<AccountsContent/>:<ProfileContent/>))
+         activeSection === "dashboard" ? <DashboardContent transactions={transactions}/> :(activeSection ==="transactions"?<TransactionsContent/>:(activeSection==="accounts"?<AccountsContent/>:<ProfileContent/>))
        }
       
       

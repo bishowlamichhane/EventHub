@@ -21,33 +21,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Initialize Gemini
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    // // Initialize Gemini
+    // const genAI = new GoogleGenerativeAI(apiKey);
+    // const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-    // Generate content
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-
+    // // Generate content
+    // const result = await model.generateContent(prompt);
+    // const response = await result.response;
+    // const text = response.text();
+    const text ="nice"
     return NextResponse.json({ 
       success: true, 
       result: text.replace(/\*/g, "") // Remove asterisks for cleaner output
     });
 
   } catch (error) {
-    console.error('Gemini API Error:', error);
-    
-    // Handle specific API key errors
-    if (error instanceof Error && error.message.includes('API key')) {
-      return NextResponse.json(
-        { error: 'Invalid or missing Google API key. Please check your environment configuration.' },
-        { status: 401 }
-      );
-    }
-
+    console.error("Gemini API Error:", error);
+  
     return NextResponse.json(
-      { error: 'Failed to generate content' },
+      { error: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     );
   }

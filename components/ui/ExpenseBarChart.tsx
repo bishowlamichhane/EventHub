@@ -1,4 +1,3 @@
-// components/ExpenseBarChart.tsx
 'use client'
 
 import { useEffect, useState } from 'react';
@@ -9,44 +8,43 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
-  Cell
 } from 'recharts';
 
-// Dummy data for the bar graph
-const data = [
-  { name: 'Food', expenses: 8000 },
-  { name: 'Rent', expenses: 15000 },
-  { name: 'Utilities', expenses: 5000 },
-  { name: 'Transport', expenses: 3000 },
-  { name: 'Shopping', expenses: 5000 },
-];
+interface ExpenseData {
+  name: string;
+  expenses: number;
+}
 
-// Custom bar shape with bluish shadow
-const CustomBar = (props: any) => {
-  const { fill, x, y, width, height } = props;
-  
-  return (
-    <g>
-     
-      {/* Main bar */}
-      <rect
-        x={x}
-        y={y}
-        width={width}
-        height={height}
-        fill={fill}
-        stroke="#9CA3AF"
-        strokeWidth={1}
-        rx={2}
-      />
-    </g>
-  );
+interface ExpenseBarChartProps {
+  expenseData?: ExpenseData[];
+}
+
+// Custom tooltip for showing only expense value
+const CustomTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="text-sm font-semibold text-blue-600">
+        Rs.{payload[0].value.toLocaleString()}
+      </div>
+    );
+  }
+  return null;
 };
 
-const ExpenseBarChart = () => {
+const ExpenseBarChart = ({ expenseData }: ExpenseBarChartProps) => {
   const [isMounted, setIsMounted] = useState(false);
+
+  const defaultData = [
+    { name: 'Food', expenses: 5000 },
+    { name: 'Rent', expenses: 15000 },
+    { name: 'Utilities', expenses: 3000 },
+    { name: 'Transport', expenses: 2000 },
+    { name: 'Shopping', expenses: 4000 },
+  ];
+
+  const chartData =
+    expenseData && expenseData.length > 0 ? expenseData : defaultData;
 
   useEffect(() => {
     setIsMounted(true);
@@ -64,7 +62,7 @@ const ExpenseBarChart = () => {
     <div className="w-full h-full min-h-[400px] shadow-xl shadow-blue-400/40 rounded-lg p-4">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
-          data={data}
+          data={chartData}
           margin={{
             top: 20,
             right: 30,
@@ -72,10 +70,24 @@ const ExpenseBarChart = () => {
             bottom: 5,
           }}
         >
+          <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="name" />
           <YAxis />
-          <Legend />
-          <Bar dataKey="expenses" fill="#FFFFFF" maxBarSize={40} shape={<CustomBar />} />
+          <Tooltip
+            content={<CustomTooltip />}
+            wrapperStyle={{
+              background: "transparent",
+              border: "none",
+              boxShadow: "none",
+            }}
+          />
+          <Bar
+            dataKey="expenses"
+            fill="#fff"
+            stroke="#9CA3AF"
+            strokeWidth={2}
+            maxBarSize={40}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -11,7 +11,11 @@ export interface IUser {
     verifyCode: string,
     verifyCodeExpiry: Date,
     isVerified: Boolean,
-    messages: mongoose.Types.ObjectId[],
+
+    incomes:mongoose.Types.ObjectId[],
+    expenses:mongoose.Types.ObjectId[],
+    // assets:mongoose.Types.ObjectId[],
+    // liabilities:mongoose.Types.ObjectId[],
 
 }
 
@@ -43,13 +47,35 @@ const userSchema = new mongoose.Schema<IUser>({
         type: Boolean,
         default: false
     },
-    messages: [{
+    incomes: [{
 
 
         type: Schema.Types.ObjectId,
-        ref: "Message"
+        ref: "Income"
+    }
+    ],
+    expenses: [{
+
+
+        type: Schema.Types.ObjectId,
+        ref: "Expense"
     }
     ]
+    // assets: [{
+
+
+    //     type: Schema.Types.ObjectId,
+    //     ref: "Assets"
+    // }
+    // ],
+    // liabilities: [{
+
+
+    //     type: Schema.Types.ObjectId,
+    //     ref: "Liabilities"
+    // }
+    // ],
+
 
 }, { timestamps: true })
 

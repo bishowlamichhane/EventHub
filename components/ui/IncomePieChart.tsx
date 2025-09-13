@@ -10,17 +10,30 @@ import {
   Legend
 } from 'recharts';
 
-// Dummy data for the pie chart
+interface IncomeData {
+  name: string;
+  value: number;
+  color: string;
+}
 
+interface IncomePieChartProps {
+  data?: IncomeData[];
+  result?: string;
+  isSummarizing?: boolean;
+}
 
-const IncomePieChart = ({SalaryValue,result,FreelanceValue,InvestmentsValue,OtherValue,isSummarizing}) => {
+const IncomePieChart = ({ data, result, isSummarizing }: IncomePieChartProps) => {
   const [isMounted, setIsMounted] = useState(false);
-  const data = [
-    { name: 'Salary', value: SalaryValue, color: '#ffffff' },
-    { name: 'Freelance', value: FreelanceValue, color: '#e5e7eb' },
-    { name: 'Investments', value: InvestmentsValue, color: '#d1d5db' },
-    { name: 'Other', value: OtherValue, color: '#9ca3af' },
+  
+  // Default data if no data is provided
+  const defaultData = [
+    { name: 'Salary', value: 0, color: '#ffffff' },
+    { name: 'Freelance', value: 0, color: '#e5e7eb' },
+    { name: 'Investments', value: 0, color: '#d1d5db' },
+    { name: 'Other', value: 0, color: '#9ca3af' },
   ];
+
+  const chartData = data && data.length > 0 ? data : defaultData;
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -40,7 +53,7 @@ const IncomePieChart = ({SalaryValue,result,FreelanceValue,InvestmentsValue,Othe
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={data}
+              data={chartData}
               cx="50%"
               cy="50%"
               labelLine={false}
@@ -74,7 +87,7 @@ const IncomePieChart = ({SalaryValue,result,FreelanceValue,InvestmentsValue,Othe
               stroke="#ffffff"
               strokeWidth={1}
             >
-              {data.map((entry, index) => (
+              {chartData.map((entry, index) => (
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
