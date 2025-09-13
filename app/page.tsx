@@ -114,7 +114,7 @@ useEffect(()=>{
         </div>
       </header>
        {
-         activeSection === "dashboard" ? <DashboardContent transactions={transactions}/> :(activeSection ==="transactions"?<TransactionsContent/>:(activeSection==="accounts"?<AccountsContent/>:<ProfileContent/>))
+         activeSection === "dashboard" ? <DashboardContent transactions={transactions}/> :(activeSection ==="transactions"?<TransactionsContent transactions={transactions}/>:(activeSection==="accounts"?<AccountsContent/>:<ProfileContent/>))
        }
       
       

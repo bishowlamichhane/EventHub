@@ -1,7 +1,7 @@
 'use client'
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const TransactionsContent = () => {
+const TransactionsContent = ({transactions}) => {
   const [selected,setSelected] = useState("income");
   const [incomeType,setIncomeType] = useState("regular");
   const [expenseType,setExpenseType] = useState("fixed");
@@ -15,7 +15,6 @@ const TransactionsContent = () => {
   const [description,setDescription] = useState("");
   const [receiptFile,setReceiptFile] = useState<File | null>(null);
   const [billFile,setBillFile] = useState<File | null>(null);
-
   const handleIncomeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -281,6 +280,33 @@ expenseType === "fixed" ?
 </form>
         )}
 
+      </div>
+      <div>
+      <div className="flex justify-between">
+          <p className="text-lg font-medium text-gray-600">Net Asset Evaluation</p>
+        
+      
+          
+          </div>
+
+        <div className="flex-1 overflow-y-auto">
+          {
+            transactions
+              .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+              .slice(0, 5)
+              .map((inc,index)=>(
+                <div key={index} className="w-7/8 flex items-center mt-4 border-b border-gray-200 pb-3">
+                  <div className="w-32 text-sm text-gray-600 overflow-hidden">{new Date(inc?.date).toLocaleDateString()}</div>
+                  <div className="flex flex-col items-start flex-1 ml-4">
+                    <p className="flex items-center text-semibold text-sm">{inc.type === "income" ? "Income" : "Expense"} - {inc.category}</p>
+                    <p className="text-xs text-gray-500">{inc.description}</p>
+                  </div>
+                  <div className={`text-sm font-medium ${inc.type === "income" ? "text-green-600" : "text-red-600"}`}>{inc.type === "income" ? "+" : "-"}{inc.amount}</div>
+                </div>
+              ))
+          }
+        </div>
+         
       </div>
     </div>
   );

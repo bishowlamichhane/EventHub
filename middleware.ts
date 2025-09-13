@@ -16,7 +16,6 @@ export async function middleware(request: NextRequest) {
     // Pages that require authentication
     const isProtectedPage =
         pathname === '/' ||
-        pathname.startsWith('/') ||
         pathname.startsWith('/profile')
 
     // If the user is authenticated, keep them away from auth pages

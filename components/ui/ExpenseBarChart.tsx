@@ -24,7 +24,7 @@ interface ExpenseBarChartProps {
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="text-sm font-semibold text-blue-600">
+      <div className="text-sm font-semibold text-grey-600">
         Rs.{payload[0].value.toLocaleString()}
       </div>
     );

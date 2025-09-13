@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { MdOutlineFindInPage } from "react-icons/md";
 
 import Cube from "@/components/ui/Cube";
 import {  Card,
@@ -16,6 +17,10 @@ import {  Card,
   });
 
   const IncomePieChart = dynamic(()=>import('@/components/ui/IncomePieChart'),{
+    ssr: false,
+  });
+
+  const LineChart = dynamic(()=>import('@/components/ui/LineChart'),{
     ssr: false,
   });
 
@@ -35,12 +40,21 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
 
     const [income,setIncome] = useState<any []>([]); 
     const [expense,setExpense] = useState<any []>([]); 
+    const [netAsset, setNetAsset] = useState(0);
 
     useEffect(() => {
-      setIncome(transactions.filter((tran)=>(tran.type === "income")))
-      setExpense(transactions.filter((tran)=>(tran.type === "expense")))
+      const incomeTransactions = transactions.filter((tran)=>(tran.type === "income"))
+      const expenseTransactions = transactions.filter((tran)=>(tran.type === "expense"))
+      
+      setIncome(incomeTransactions)
+      setExpense(expenseTransactions)
+      const totalIncome = incomeTransactions.reduce((sum, tran) => sum + tran.amount, 0)
+      const totalExpense = expenseTransactions.reduce((sum, tran) => sum + tran.amount, 0)
+      setNetAsset(totalIncome - totalExpense)
+    
     }, [transactions])
 
+   
      // Define colors for different income categories
      const categoryColors: { [key: string]: string } = {
        'salary': '#ffffff',
@@ -57,6 +71,7 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
        value: inc.amount,
        color: categoryColors[inc.category.toLowerCase()] || '#9ca3af'
      }))
+     console.log(incomeData)
 
       let expenseData = expense.map((exp)=>({
        name: exp.category,
@@ -135,23 +150,35 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
             <CardContent>-36000</CardContent>
           </Card>
         </div>
-        <div className="w-56 h-14 ">
+        <div className="w-66 h-14 ">
           <Card className="bg-black text-white shadow-lg shadow-blue-400/40 rounded-lg">
             <CardHeader>
               <CardTitle className="text-[#fbc401]">Total Balance</CardTitle>
               <CardDescription className="text-white">Remaining Balance</CardDescription>
             </CardHeader>
-            <CardContent>10000</CardContent>
+            <CardContent className="">10000</CardContent>
           </Card>
         </div>
       </div>
 
       {/* This is the div for the graph, now a sibling to the cards container */}
-      <div className="h-full w-full relative ">
-        {/* Bar graph showing expenses by category */}
+      <div className="h-full w-full flex flex-col  relative  shadow-xl   py-6 shadow-blue-400/40 rounded-lg px-4">
+        {/* Net Asset Management Header */}
+        <div className="px-4 py-2 overflow-hidden flex justify-between rounded-xl w-full h-16 mb-2">
+          <div className="flex flex-col items-start gap-1">
+           <h1 className="font-semibold text-lg text-gray-600">Net Asset Management</h1>
+           <p className="text-sm text-gray-500">Track your asset performance over time</p>
+          </div>
+          <div className="w-56 h-14 rounded-xl shadow-xl bg-gradient-to-r from-black from-0% via-black via-50% to-yellow-600/30 to-100% py-4 shadow-blue-400/40 flex justify-center items-center">
+            <p className="text-xl font-semibold text-white">Rs. {netAsset.toLocaleString()}</p>
+          </div>
+        </div>
 
-      
-          <ExpenseBarChart expenseData={expenseData}/>
+        {/* Line Chart for Asset Performance */}
+        <div className="flex-1 min-h-0">
+          <LineChart />
+        </div>
+          
         <div className="w-30 absolute shadow-grey-700 shadow-md top-1/2 -right-30 h-30 rounded-full -translate-x-1/2 -translate-y-7/8 bg-white  z-99">
           <Cube />
         </div>
