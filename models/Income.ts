@@ -6,8 +6,8 @@ export interface IncomeInterface
     type:string,
     category:string,
     date:Date,
-    paymentMethod:string,
-    receipt:string,
+    paymentMethod: mongoose.Types.ObjectId,
+        receipt:string,
     description:string,
     userId:string,
     _id?:mongoose.Types.ObjectId,
@@ -30,10 +30,11 @@ const incomeSchema = new mongoose.Schema<IncomeInterface>({
         type:String,
         required:true,
     },
-    paymentMethod:{
-        type:String,
-        required:true,
-    },
+    paymentMethod: {
+        type: mongoose.Schema.Types.ObjectId, // Link to Asset
+        ref: "Asset",
+        required: true,
+      },
     date:{
         type:Date,
         required:true,

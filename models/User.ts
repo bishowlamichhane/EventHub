@@ -14,7 +14,7 @@ export interface IUser {
 
     incomes:mongoose.Types.ObjectId[],
     expenses:mongoose.Types.ObjectId[],
-    // assets:mongoose.Types.ObjectId[],
+    assets:mongoose.Types.ObjectId[],
     // liabilities:mongoose.Types.ObjectId[],
 
 }
@@ -60,14 +60,14 @@ const userSchema = new mongoose.Schema<IUser>({
         type: Schema.Types.ObjectId,
         ref: "Expense"
     }
-    ]
-    // assets: [{
+    ],
+    assets: [{
 
 
-    //     type: Schema.Types.ObjectId,
-    //     ref: "Assets"
-    // }
-    // ],
+        type: Schema.Types.ObjectId,
+        ref: "Asset"
+    }
+    ],
     // liabilities: [{
 
 

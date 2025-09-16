@@ -33,7 +33,11 @@ const IncomePieChart = ({ data, result, isSummarizing }: IncomePieChartProps) =>
     { name: 'Other', value: 0, color: '#9ca3af' },
   ];
 
+  console.log('IncomePieChart received data:', data);
+  console.log('IncomePieChart data length:', data?.length);
+  
   const chartData = data && data.length > 0 ? data : defaultData;
+  console.log('IncomePieChart using chartData:', chartData);
   useEffect(() => {
     setIsMounted(true);
   }, []);

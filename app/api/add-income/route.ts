@@ -1,6 +1,7 @@
 import { authOptions } from "@/lib/authOptions";
 import { uploadReceiptsOnCloudinary } from "@/lib/coludinary";
 import { connectDB } from "@/lib/db";
+import Asset from "@/models/Asset";
 import Income, { IncomeInterface } from "@/models/Income";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -49,13 +50,16 @@ export async function POST(req:NextRequest){
         const uploaded = (await uploadReceiptsOnCloudinary(receipt)) as any;
         receiptUrl = uploaded.secure_url;
       }
+
+      const cashWallet = await Asset.findOne({name:paymentMethod});
+
       const newIncome = await Income.create({
         amount: amountNum,
         category,
         type,
         date: new Date(date),
         description,
-        paymentMethod,
+        paymentMethod:cashWallet._id,
         receipt: receiptUrl,
         userId: session.user._id,
       });

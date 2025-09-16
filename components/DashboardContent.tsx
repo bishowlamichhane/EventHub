@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { MdOutlineFindInPage } from "react-icons/md";
 
@@ -11,6 +11,7 @@ import {  Card,
   CardFooter,
   CardHeader,
   CardTitle, } from "@/components/ui/card";
+import axios from "axios";
 
   const ExpenseBarChart = dynamic(()=>import('@/components/ui/ExpenseBarChart'),{
     ssr: false,
@@ -20,9 +21,10 @@ import {  Card,
     ssr: false,
   });
 
-  const LineChart = dynamic(()=>import('@/components/ui/LineChart'),{
+  const LineGraph = dynamic(()=>import('@/components/ui/LineGraph'),{
     ssr: false,
   });
+
 
 interface DashboardContentProps {
   transactions: any[];
@@ -37,24 +39,90 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
 
     // Create data array for the pie chart
    
-
+    const [asset,setAsset] = useState<any []>([])
     const [income,setIncome] = useState<any []>([]); 
     const [expense,setExpense] = useState<any []>([]); 
-    const [netAsset, setNetAsset] = useState(0);
+    const [loading,setLoading] = useState(true);
 
-    useEffect(() => {
-      const incomeTransactions = transactions.filter((tran)=>(tran.type === "income"))
-      const expenseTransactions = transactions.filter((tran)=>(tran.type === "expense"))
-      
-      setIncome(incomeTransactions)
-      setExpense(expenseTransactions)
-      const totalIncome = incomeTransactions.reduce((sum, tran) => sum + tran.amount, 0)
-      const totalExpense = expenseTransactions.reduce((sum, tran) => sum + tran.amount, 0)
-      setNetAsset(totalIncome - totalExpense)
+
+   useEffect(()=>{
+    const fetchCashAsset = async ()=>{
+
+      try { 
+        setLoading(true);
+        
+        
+        const {data} = await axios.get('/api/get-asset');
+        console.log(data.asset);
+
+        const newAsset = data.asset
+        setAsset(newAsset);
+        console.log(newAsset)
+        setLoading(false)
+      } catch (error) {
+        console.error("Failed to retrieve assets", error);
+        
+        
+      }finally{
+        setLoading(false)
+      }
+
+    }
+    fetchCashAsset();
+   },[])
+
+   useEffect(() => {
+    console.log('All transactions:', transactions)
+    console.log('All assets:', asset)
     
-    }, [transactions])
+    const incomeTransactions = transactions.filter((tran)=>(tran.type === "income"))
+    const expenseTransactions = transactions.filter((tran)=>(tran.type === "expense"))
+    
+    setIncome(incomeTransactions)
+    setExpense(expenseTransactions)
+    setLoading(false)
+    
+  }, [transactions, asset])
 
+  // Calculate net asset using useMemo to prevent flickering
+  const netAsset = useMemo(() => {
+    const incomeTransactions = transactions.filter((tran)=>(tran.type === "income"))
+    const expenseTransactions = transactions.filter((tran)=>(tran.type === "expense"))
+    const cashAssets = asset.filter((asset)=>asset.name ==="cash" )
+    const stockAssets = asset.filter((asset)=>asset.name ==="stocks" )
    
+    const totalIncome = incomeTransactions.reduce((sum, tran) => sum + tran.amount, 0)
+    const totalExpense = expenseTransactions.reduce((sum, tran) => sum + tran.amount, 0)
+    const netCashAssets = cashAssets.reduce((sum,asset)=>sum+asset.value , 0);
+    const netStockAssets = stockAssets.reduce((sum,asset)=>sum+asset.value , 0);
+    
+    const finalNetAsset = totalIncome - totalExpense + netCashAssets + netStockAssets
+    console.log('Final Net Asset:', finalNetAsset)
+    
+    return finalNetAsset
+  }, [transactions, asset])
+
+  // Calculate asset data for line graph
+  const assetData = useMemo(() => {
+    const cashAssets = asset.filter((asset)=>asset.name ==="cash" )
+    const stockAssets = asset.filter((asset)=>asset.name ==="stocks" )
+    
+    const netCashAssets = cashAssets.reduce((sum,asset)=>sum+asset.value , 0);
+    const netStockAssets = stockAssets.reduce((sum,asset)=>sum+asset.value , 0);
+    
+    const assetData = []
+    if (netCashAssets > 0) {
+      assetData.push({ name: 'cash', value: netCashAssets })
+    }
+    if (netStockAssets > 0) {
+      assetData.push({ name: 'stocks', value: netStockAssets })
+    }
+    
+    console.log('Asset data for line graph:', assetData)
+    return assetData
+  }, [asset])
+
+
      // Define colors for different income categories
      const categoryColors: { [key: string]: string } = {
        'salary': '#ffffff',
@@ -71,7 +139,22 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
        value: inc.amount,
        color: categoryColors[inc.category.toLowerCase()] || '#9ca3af'
      }))
-     console.log(incomeData)
+     
+     // If no income data, show some test data for debugging
+     if (incomeData.length === 0 || !incomeData.some(item => item.value > 0)) {
+       incomeData = [
+         { name: 'Salary', value: 4000, color: '#ffffff' },
+         { name: 'Freelance', value: 2000, color: '#e5e7eb' },
+         { name: 'Investments', value: 1000, color: '#d1d5db' },
+         { name: 'Other', value: 500, color: '#9ca3af' },
+       ];
+       console.log('Using fallback test data for pie chart');
+     }
+     
+     console.log('Income data for pie chart:', incomeData)
+     console.log('Income array:', income)
+     console.log('Income data length:', incomeData.length)
+     console.log('Income data has values > 0:', incomeData.some(item => item.value > 0))
 
       let expenseData = expense.map((exp)=>({
        name: exp.category,
@@ -126,6 +209,7 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
         fetchResponse();
       },[income.length])
     
+
   return (
    
     <main className="py-2 px-12 flex justify-start h-[calc(100vh-5rem)] gap-4">
@@ -170,13 +254,23 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
            <p className="text-sm text-gray-500">Track your asset performance over time</p>
           </div>
           <div className="w-56 h-14 rounded-xl shadow-xl bg-gradient-to-r from-black from-0% via-black via-50% to-yellow-600/30 to-100% py-4 shadow-blue-400/40 flex justify-center items-center">
-            <p className="text-xl font-semibold text-white">Rs. {netAsset.toLocaleString()}</p>
+            <p className="text-xl font-semibold text-white">Rs. {loading ? "------" : netAsset.toLocaleString()}</p>
           </div>
         </div>
 
         {/* Line Chart for Asset Performance */}
         <div className="flex-1 min-h-0">
-          <LineChart />
+          {loading ? (
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="text-gray-500">Loading asset data...</div>
+            </div>
+          ) : assetData.length > 0 ? (
+            <LineGraph data={assetData} />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="text-gray-500">No asset data available</div>
+            </div>
+          )}
         </div>
           
         <div className="w-30 absolute shadow-grey-700 shadow-md top-1/2 -right-30 h-30 rounded-full -translate-x-1/2 -translate-y-7/8 bg-white  z-99">
