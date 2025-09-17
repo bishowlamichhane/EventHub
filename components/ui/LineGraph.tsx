@@ -23,7 +23,7 @@ interface LineGraphProps {
 
 const LineGraph = ({ data }: LineGraphProps) => {
   const [isMounted, setIsMounted] = useState(false);
-  
+    console.log(data)
   useEffect(() => {
     setIsMounted(true);
   }, []);

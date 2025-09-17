@@ -246,7 +246,7 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
       </div>
 
       {/* This is the div for the graph, now a sibling to the cards container */}
-      <div className="h-full w-full flex flex-col  relative  shadow-xl   py-6 shadow-blue-400/40 rounded-lg px-4">
+      <div className="h-full w-full flex flex-col  relative  shadow-xl    shadow-blue-400/40 rounded-lg px-4">
         {/* Net Asset Management Header */}
         <div className="px-4 py-2 overflow-hidden flex justify-between rounded-xl w-full h-16 mb-2">
           <div className="flex flex-col items-start gap-1">
@@ -265,6 +265,7 @@ const DashboardContent = ({ transactions }: DashboardContentProps) => {
               <div className="text-gray-500">Loading asset data...</div>
             </div>
           ) : assetData.length > 0 ? (
+            
             <LineGraph data={assetData} />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
